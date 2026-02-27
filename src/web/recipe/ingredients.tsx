@@ -1,6 +1,8 @@
-import { ReactElement, memo } from 'react';
-import { ReagentIngredient as ReagentIngredientData } from '../../types';
+import { ReactElement, Ref, cloneElement, memo } from 'react';
+import { ReagentIngredient as ReagentIngredientData, Reagent } from '../../types';
 import { useGameData } from '../context';
+import { Popup, usePopupTrigger } from '../popup';
+import { ReagentEffects } from '../reagent-effects';
 import { EntitySprite, ReagentSprite } from '../sprites';
 import { Tooltip } from '../tooltip';
 import { RecipePopup } from './popup';
@@ -115,7 +117,7 @@ export const ReagentIngredient = ({
           {' '}
           <Tooltip
             text={
-              `You won’t lose any of the ${
+              `You won't lose any of the ${
                 reagent.name
               } when making this recipe.`
             }
@@ -125,7 +127,35 @@ export const ReagentIngredient = ({
             </span>
           </Tooltip>
         </>}
+        {reagent.metabolisms && (
+          <ReagentEffectsPopup reagent={reagent}>
+            <span className='reagent-effects_trigger'>fx</span>
+          </ReagentEffectsPopup>
+        )}
       </span>
     </span>
   );
+};
+
+interface ReagentEffectsPopupProps {
+  reagent: Reagent;
+  children: ReactElement<{ ref?: Ref<HTMLElement> }>;
+}
+
+const ReagentEffectsPopup = ({
+  reagent,
+  children,
+}: ReagentEffectsPopupProps): ReactElement => {
+  const popup = usePopupTrigger();
+
+  const childWithRef = cloneElement(children, { ref: popup.triggerRef });
+
+  return <>
+    {childWithRef}
+    <Popup {...popup} placement='below'>
+      <div className='popup_effects'>
+        <ReagentEffects metabolisms={reagent.metabolisms!}/>
+      </div>
+    </Popup>
+  </>;
 };
